@@ -1,0 +1,17 @@
+# Copy include/secrets.example.h to include/secrets.h and fill in values.
+# NEVER commit include/secrets.h or real credentials.
+WIFI_SSID=your-wifi-ssid
+WIFI_PASS=your-wifi-password
+PLANT_ID=Plant-01-ESP32S3
+SMTP_EMAIL=sender@gmail.com
+SMTP_APP_PASSWORD=16-char-app-password
+SMTP_RECIPIENT=recipient@gmail.com
+TELEGRAM_BOT_TOKEN=123456789:ABC...
+TELEGRAM_CHAT_ID=123456789
+WHATSAPP_PHONE_ID=123456789012345
+WHATSAPP_TOKEN=EAA...
+WHATSAPP_TO=639XXXXXXXXX
+X_CONSUMER_KEY=your-consumer-key
+X_CONSUMER_SECRET=your-consumer-secret
+X_ACCESS_TOKEN=your-access-token
+X_ACCESS_TOKEN_SECRET=your-access-token-secret

@@ -1,0 +1,9 @@
+.pio/
+.vscode/.browse.c_cpp.db*
+.vscode/ipch/
+sdkconfig
+sdkconfig.*
+!sdkconfig.defaults
+managed_components/
+include/secrets.h
+*.exe
