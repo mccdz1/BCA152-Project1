@@ -7,14 +7,15 @@
 #include "nvs_flash.h"
 
 #include "secrets.h"
-#include "dht11.h"
+#include "bme280_sensor.h"
 #include "soil_moisture.h"
 #include "monitoring.h"
 #include "wifi_manager.h"
 #include "notifications.h"
 
-#define DHT11_GPIO          GPIO_NUM_5
-#define SOIL_ADC_CHANNEL    ADC_CHANNEL_3  /* GPIO4 on ESP32-S3-N16R8 */
+#define BME280_SDA_GPIO     GPIO_NUM_40
+#define BME280_SCL_GPIO     GPIO_NUM_41
+#define SOIL_ADC_CHANNEL    ADC_CHANNEL_0  /* GPIO1 on ESP32-S3-N16R8 */
 #define SAMPLE_PERIOD_MS    5000
 
 static const char *TAG = "main";
@@ -27,17 +28,17 @@ static void sensor_acquisition_task(void *arg) {
     const TickType_t period = pdMS_TO_TICKS(SAMPLE_PERIOD_MS);
 
     while (1) {
-        dht11_reading_t dht = {0};
+        environment_reading_t environment = {0};
         soil_reading_t soil = {0};
 
-        esp_err_t dht_err  = dht11_read(DHT11_GPIO, &dht);
+        esp_err_t environment_err = bme280_sensor_read(&environment);
         esp_err_t soil_err = soil_moisture_read(&soil);
 
         sensor_reading_t reading = {
-            .dht_valid = (dht_err == ESP_OK),
+            .environment_valid = (environment_err == ESP_OK),
             .soil_valid = (soil_err == ESP_OK),
-            .temperature_c = dht.temperature_c,
-            .humidity_pct = dht.humidity_pct,
+            .temperature_c = environment.temperature_c,
+            .humidity_pct = environment.humidity_pct,
             .soil_raw = soil.raw_adc,
             .soil_mv = soil.voltage_mv,
             .timestamp_unix = (int64_t)time(NULL),
@@ -69,7 +70,7 @@ static void monitoring_task(void *arg) {
 
         alert_event_t ev;
         if (monitoring_process_reading(&ctx, &r, r.timestamp_unix,
-                                       DEMO_SEND_STARTUP_REPORT, &ev)) {
+                                       DEMO_SEND_STARTUP_REPORT, &ev) && s_alert_queue) {
             if (xQueueSend(s_alert_queue, &ev, pdMS_TO_TICKS(200)) != pdTRUE) {
                 ESP_LOGW(TAG, "Alert queue full; notification dropped");
             }
@@ -102,19 +103,27 @@ void app_main(void) {
     }
 
     ESP_LOGI(TAG, "Booting Smart Plant Monitoring System (%s)", SECRET_DEVICE_ID);
-    ESP_ERROR_CHECK(dht11_init(DHT11_GPIO));
-    ESP_ERROR_CHECK(soil_moisture_init(SOIL_ADC_CHANNEL));
-    ESP_ERROR_CHECK(wifi_manager_start(SECRET_WIFI_SSID, SECRET_WIFI_PASS));
-
-    if (wifi_manager_wait_connected(pdMS_TO_TICKS(15000))) {
-        wifi_manager_sync_time();
+    ret = bme280_sensor_init(BME280_SDA_GPIO, BME280_SCL_GPIO);
+    if (ret != ESP_OK) {
+        ESP_LOGW(TAG, "BME280 unavailable: %s", esp_err_to_name(ret));
     }
+    ESP_ERROR_CHECK(soil_moisture_init(SOIL_ADC_CHANNEL));
 
     s_sensor_queue = xQueueCreate(8, sizeof(sensor_reading_t));
-    s_alert_queue  = xQueueCreate(4, sizeof(alert_event_t));
+    configASSERT(s_sensor_queue);
+    if (SECRET_WIFI_SSID[0] != '\0') {
+        s_alert_queue = xQueueCreate(4, sizeof(alert_event_t));
+        configASSERT(s_alert_queue);
+        ESP_ERROR_CHECK(wifi_manager_start(SECRET_WIFI_SSID, SECRET_WIFI_PASS));
+        if (wifi_manager_wait_connected(pdMS_TO_TICKS(15000))) {
+            wifi_manager_sync_time();
+        }
+        xTaskCreate(notification_task, "notify_task", 10240, NULL, 3, NULL);
+    } else {
+        ESP_LOGI(TAG, "Sensor-only mode; Wi-Fi SSID is empty");
+    }
 
     /* Priorities: Sensor (5) > Monitoring (4) > Network Notification (3) */
     xTaskCreate(sensor_acquisition_task, "sensor_task", 4096, NULL, 5, NULL);
     xTaskCreate(monitoring_task,         "mon_task",    4096, NULL, 4, NULL);
-    xTaskCreate(notification_task,       "notify_task", 10240, NULL, 3, NULL);
 }

@@ -4,9 +4,9 @@
 #include <stddef.h>
 #include <stdint.h>
 
-/* Update these after running your soil moisture calibration! */
-#define SOIL_DRY_MV               2450
-#define SOIL_WET_MV               1150
+/* Reference voltages measured in the project's dry and wet soil pots. */
+#define SOIL_DRY_MV               649
+#define SOIL_WET_MV               715
 
 /* Thresholds in calibrated moisture % (0% = bone dry, 100% = saturated wet) */
 #define MOISTURE_DRY_MAX_PCT      30.0f
@@ -24,7 +24,7 @@ typedef enum {
 } plant_state_t;
 
 typedef struct {
-    bool dht_valid;
+    bool environment_valid;
     bool soil_valid;
     float temperature_c;
     float humidity_pct;
@@ -53,6 +53,7 @@ typedef struct {
 } monitor_ctx_t;
 
 void monitoring_init(monitor_ctx_t *ctx);
+/* Convert using either voltage direction. Equal references return -1. */
 float monitoring_mv_to_moisture_pct(int mv, int dry_mv, int wet_mv);
 plant_state_t monitoring_classify(const sensor_reading_t *r, float moisture_pct);
 const char *monitoring_state_str(plant_state_t state);

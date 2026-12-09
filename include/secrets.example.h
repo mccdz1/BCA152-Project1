@@ -3,8 +3,8 @@
 #define SECRET_DEVICE_ID          "Plant-01-ESP32S3"
 
 /* Wi-Fi */
-#define SECRET_WIFI_SSID          "YOUR_WIFI_SSID"
-#define SECRET_WIFI_PASS          "YOUR_WIFI_PASSWORD"
+#define SECRET_WIFI_SSID          ""
+#define SECRET_WIFI_PASS          ""
 
 /* Gmail SMTPS (port 465) */
 #define SECRET_GMAIL_USER         "your_test_sender@gmail.com"

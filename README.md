@@ -1,4 +1,4 @@
-# Smart Plant Monitoring System (ESP32-S3-N16R8 + ESP-IDF + FreeRTOS)
+# Project 1 - Smart Plant Monitoring
 
 BCA152 Microcontrollers — Project No. 1
 
@@ -6,25 +6,30 @@ BCA152 Microcontrollers — Project No. 1
 
 | Component | Signal | ESP32-S3-N16R8 Pin | Notes |
 |---|---|---|---|
-| DHT11 | `VCC` | `3V3` | 3.3 V supply (GPIOs are not 5 V tolerant) |
-| DHT11 | `GND` | `GND` | Common ground |
-| DHT11 | `DATA` | `GPIO5` | Add 10 kOhm pull-up to 3.3 V if using bare 4-pin sensor |
+| BME280 | `VCC` / `VIN` | `3V3` | Temperature and humidity |
+| BME280 | `GND` | `GND` | Common ground |
+| BME280 | `SDA` / `SDI` | `GPIO40` | I²C data |
+| BME280 | `SCL` / `SCK` | `GPIO41` | I²C clock |
+| BME280, if exposed | `CSB` | `3V3` | Selects I²C |
+| BME280, if exposed | `SDO` | `GND` | Selects address `0x76` |
 | Capacitive Soil Sensor | `VCC` | `3V3` | Keeps `AOUT` within ESP32-S3 ADC range |
 | Capacitive Soil Sensor | `GND` | `GND` | Common ground |
-| Capacitive Soil Sensor | `AOUT` | `GPIO4` (`ADC1_CH3`) | Adapted from classic ESP32 `GPIO34` (reserved for Octal PSRAM on N16R8) |
+| Capacitive Soil Sensor | `AOUT` / `AO` | `GPIO1` (`ADC1_CH0`) | Analog soil moisture reading |
 
-> **Sensor Note:** Substituting **DHT11** (`0–50 °C`, `20–90 %RH`) in place of DHT22 due to hardware availability; documented for instructor review.
+The firmware checks for the BME280 at `0x76` and `0x77`. GPIO40 and GPIO41 are available when those pins are free of an external JTAG probe. If your BME280 breakout lacks pull-ups, connect a 4.7 kΩ resistor from each I²C line to 3V3.
+
+The BME280 driver uses the [Bosch BME280 SensorAPI](https://github.com/boschsensortec/BME280_SensorAPI/tree/c90d419492e26dd95586598a794e65eb2760753a).
 
 ## Build Requirements
 - Visual Studio Code + PlatformIO IDE (`espressif32 @ 7.0.1`, `framework = espidf`, ESP-IDF `6.0.1`)
 - Board: `esp32-s3-devkitc-1` configured for 16 MB QIO Flash + 8 MB Octal PSRAM (`sdkconfig.defaults`)
 
 ## Configuration Procedure
-1. Copy `include/secrets.example.h` to `include/secrets.h`.
-2. Fill in Wi-Fi, Gmail App Password, Telegram Bot Token/Chat ID, WhatsApp Cloud API Token/Phone ID, and X OAuth 1.0a credentials.
-3. Update `SOIL_DRY_MV` and `SOIL_WET_MV` in `components/monitoring/include/monitoring.h` using your measured calibration values.
+1. Create `include/secrets.h` from `include/secrets.example.h` if needed.
+2. Leave the Wi-Fi SSID blank to check the sensors in the serial monitor. Enter your Wi-Fi and notification settings in `include/secrets.h` when you are ready to test alerts. Git ignores this file.
+3. Recheck `SOIL_DRY_MV` and `SOIL_WET_MV` in `components/monitoring/include/monitoring.h` when changing the probe or soil. The dry pot measured 646–650 mV and the wet pot measured 714–715 mV. This probe's voltage rises with moisture, so the firmware maps 649 mV to 0% and 715 mV to 100%.
 
 ## Build, Flash, and Monitor in VS Code
-1. Connect the ESP32-S3-N16R8 via its **`UART`** USB-C port.
+1. Open **Project 1 - Smart Plant Monitoring.code-workspace** in VS Code and connect the ESP32-S3-N16R8 via its **`UART`** USB-C port.
 2. Click **PlatformIO: Build** (checkmark icon) or **PlatformIO: Upload** (`→` icon) in the bottom VS Code status bar.
-3. Click **PlatformIO: Serial Monitor** (plug icon) at `115200` baud.
+3. Open **PlatformIO: Serial Monitor** at `115200` baud. Look for the temperature, humidity, and soil values in a `Sample:` line about every five seconds.

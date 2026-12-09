@@ -6,7 +6,7 @@
 static const char *TAG = "soil_adc";
 static adc_oneshot_unit_handle_t s_adc_handle = NULL;
 static adc_cali_handle_t s_cali_handle = NULL;
-static adc_channel_t s_channel = ADC_CHANNEL_3; /* GPIO4 on ESP32-S3 */
+static adc_channel_t s_channel;
 
 esp_err_t soil_moisture_init(adc_channel_t channel) {
     s_channel = channel;

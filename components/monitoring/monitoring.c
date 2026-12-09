@@ -10,15 +10,15 @@ void monitoring_init(monitor_ctx_t *ctx) {
 }
 
 float monitoring_mv_to_moisture_pct(int mv, int dry_mv, int wet_mv) {
-    if (dry_mv <= wet_mv) return 0.0f;
-    float pct = ((float)(dry_mv - mv) / (float)(dry_mv - wet_mv)) * 100.0f;
+    if (dry_mv == wet_mv) return -1.0f;
+    float pct = (((float)mv - dry_mv) / ((float)wet_mv - dry_mv)) * 100.0f;
     if (pct < 0.0f) pct = 0.0f;
     if (pct > 100.0f) pct = 100.0f;
     return pct;
 }
 
 plant_state_t monitoring_classify(const sensor_reading_t *r, float moisture_pct) {
-    if (!r || !r->dht_valid || !r->soil_valid) {
+    if (!r || !r->environment_valid || !r->soil_valid || moisture_pct < 0.0f) {
         return PLANT_STATE_SENSOR_FAULT;
     }
     if (moisture_pct < MOISTURE_DRY_MAX_PCT) return PLANT_STATE_DRY;
