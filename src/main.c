@@ -64,7 +64,8 @@ static void monitoring_task(void *arg) {
             : -1.0f;
         plant_state_t instant = monitoring_classify(&r, pct);
 
-        ESP_LOGI(TAG, "Sample: T=%.1fC RH=%.1f%% Soil=%.1f%% (%d mV, raw=%d) -> %s",
+        ESP_LOGI(TAG, "Plant readings | Air: %.1f °C | Humidity: %.1f%% | "
+                 "Soil: %.1f%% (%d mV, raw=%d) | %s",
                  r.temperature_c, r.humidity_pct, pct, r.soil_mv, r.soil_raw,
                  monitoring_state_str(instant));
 

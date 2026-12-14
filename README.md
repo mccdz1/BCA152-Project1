@@ -27,9 +27,21 @@ The BME280 driver uses the [Bosch BME280 SensorAPI](https://github.com/boschsens
 ## Configuration Procedure
 1. Create `include/secrets.h` from `include/secrets.example.h` if needed.
 2. Leave the Wi-Fi SSID blank to check the sensors in the serial monitor. Enter your Wi-Fi and notification settings in `include/secrets.h` when you are ready to test alerts. Git ignores this file.
-3. Recheck `SOIL_DRY_MV` and `SOIL_WET_MV` in `components/monitoring/include/monitoring.h` when changing the probe or soil. The dry pot measured 646–650 mV and the wet pot measured 714–715 mV. This probe's voltage rises with moisture, so the firmware maps 649 mV to 0% and 715 mV to 100%.
+3. Recheck `SOIL_DRY_MV` and `SOIL_WET_MV` in `components/monitoring/include/monitoring.h` when changing the probe or soil. The dry pot measured 2,945–3,024 mV across 43 readings, and the wet pot measured 1,656–1,748 mV across six readings. The firmware maps the rounded averages of 2,982 mV to 0% and 1,701 mV to 100%.
 
 ## Build, Flash, and Monitor in VS Code
 1. Open **Project 1 - Smart Plant Monitoring.code-workspace** in VS Code and connect the ESP32-S3-N16R8 via its **`UART`** USB-C port.
 2. Click **PlatformIO: Build** (checkmark icon) or **PlatformIO: Upload** (`→` icon) in the bottom VS Code status bar.
-3. Open **PlatformIO: Serial Monitor** at `115200` baud. Look for the temperature, humidity, and soil values in a `Sample:` line about every five seconds.
+3. Open **PlatformIO: Serial Monitor** at `115200` baud. Look for the air temperature, humidity, and soil values on a `Plant readings` line about every five seconds.
+
+## Soil test results
+
+These readings came from the ESP32 serial monitor after the new calibration was uploaded. Water was added to the same pot.
+
+| Test point | Probe voltage | Soil moisture | Status |
+| --- | ---: | ---: | --- |
+| Semi-dry soil | 2,477 mV | 39.4% | NORMAL |
+| Last reading before watering | 2,651 mV | 25.8% | DRY |
+| After watering | 1,081 mV | 100.0% | WET |
+
+The software caps moisture at 100% when the voltage falls below the wet reference of 1,701 mV. The BME280 reported 31.2 °C and 69.0% relative humidity in the final sample.

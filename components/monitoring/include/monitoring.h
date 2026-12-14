@@ -5,8 +5,8 @@
 #include <stdint.h>
 
 /* Reference voltages measured in the project's dry and wet soil pots. */
-#define SOIL_DRY_MV               649
-#define SOIL_WET_MV               715
+#define SOIL_DRY_MV               2982
+#define SOIL_WET_MV               1701
 
 /* Thresholds in calibrated moisture % (0% = bone dry, 100% = saturated wet) */
 #define MOISTURE_DRY_MAX_PCT      30.0f
