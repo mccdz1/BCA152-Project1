@@ -4,20 +4,17 @@
 #include "esp_crt_bundle.h"
 #include "esp_http_client.h"
 #include "esp_log.h"
-#include "esp_random.h"
 #include "esp_tls.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
-#include <inttypes.h>
 #include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
-#include <time.h>
 
 static const char *TAG = "notify";
 #define MAX_RETRIES 3
 
-static esp_err_t https_post_json(const char *url,
+static esp_err_t https_post_json(const char *service,
+                                 const char *url,
                                  const char *auth_header,
                                  const char *json_body) {
     for (int attempt = 1; attempt <= MAX_RETRIES; attempt++) {
@@ -41,11 +38,11 @@ static esp_err_t https_post_json(const char *url,
         esp_http_client_cleanup(client);
 
         if (err == ESP_OK && status >= 200 && status < 300) {
-            ESP_LOGI(TAG, "HTTPS POST %s -> HTTP %d", url, status);
+            ESP_LOGI(TAG, "%s POST -> HTTP %d", service, status);
             return ESP_OK;
         }
-        ESP_LOGW(TAG, "POST %s failed (attempt %d/%d): err=%s http=%d",
-                 url, attempt, MAX_RETRIES, esp_err_to_name(err), status);
+        ESP_LOGW(TAG, "%s POST failed (attempt %d/%d): err=%s http=%d",
+                 service, attempt, MAX_RETRIES, esp_err_to_name(err), status);
         if (status == 400 || status == 401 || status == 403) break;
         vTaskDelay(pdMS_TO_TICKS(1500 * attempt));
     }
@@ -53,18 +50,36 @@ static esp_err_t https_post_json(const char *url,
 }
 
 static esp_err_t smtp_cmd(esp_tls_t *tls, const char *cmd, const char *expect_code) {
-    if (cmd) {
-        if (esp_tls_conn_write(tls, cmd, strlen(cmd)) < 0) return ESP_FAIL;
+    size_t left = cmd ? strlen(cmd) : 0;
+    while (left) {
+        int n = esp_tls_conn_write(tls, cmd, left);
+        if (n <= 0) return ESP_FAIL;
+        cmd += n;
+        left -= n;
     }
-    char rx[256] = {0};
-    int len = esp_tls_conn_read(tls, rx, sizeof(rx) - 1);
-    if (len <= 0) return ESP_FAIL;
-    rx[len] = '\0';
-    if (strncmp(rx, expect_code, strlen(expect_code)) != 0) {
-        ESP_LOGE(TAG, "SMTP unexpected reply (wanted %s): %s", expect_code, rx);
-        return ESP_FAIL;
+
+    // EHLO may span multiple TLS reads. A hyphen after the code means more lines.
+    char prefix[4];
+    size_t pos = 0;
+    for (size_t total = 0; total < 16384; ++total) {
+        char ch;
+        if (esp_tls_conn_read(tls, &ch, 1) != 1) return ESP_FAIL;
+        if (ch == '\r') continue;
+        if (ch != '\n') {
+            if (pos < sizeof(prefix)) prefix[pos] = ch;
+            ++pos;
+            continue;
+        }
+        if (pos < 3) return ESP_FAIL;
+        if (memcmp(prefix, expect_code, 3) != 0) {
+            ESP_LOGE(TAG, "SMTP expected %s, received %.3s", expect_code, prefix);
+            return ESP_FAIL;
+        }
+        if (pos == 3 || prefix[3] == ' ') return ESP_OK;
+        if (prefix[3] != '-') return ESP_FAIL;
+        pos = 0;
     }
-    return ESP_OK;
+    return ESP_FAIL;
 }
 
 esp_err_t notify_gmail(const char *subject, const char *body) {
@@ -72,13 +87,17 @@ esp_err_t notify_gmail(const char *subject, const char *body) {
         .crt_bundle_attach = esp_crt_bundle_attach,
         .timeout_ms = 15000,
     };
-    esp_tls_t *tls = esp_tls_init();
-    if (!tls) return ESP_ERR_NO_MEM;
-
-    if (esp_tls_conn_new_sync("smtp.gmail.com", strlen("smtp.gmail.com"), 465, &cfg, tls) <= 0) {
-        ESP_LOGE(TAG, "Gmail SMTPS TLS connection failed");
+    // Retry only the handshake, before any mail can be submitted.
+    esp_tls_t *tls = NULL;
+    for (int attempt = 1; attempt <= 2; ++attempt) {
+        tls = esp_tls_init();
+        if (!tls) return ESP_ERR_NO_MEM;
+        if (esp_tls_conn_new_sync("smtp.gmail.com", strlen("smtp.gmail.com"), 465, &cfg, tls) > 0)
+            break;
         esp_tls_conn_destroy(tls);
-        return ESP_FAIL;
+        ESP_LOGW(TAG, "Gmail TLS connection failed (attempt %d/2)", attempt);
+        if (attempt == 2) return ESP_FAIL;
+        vTaskDelay(pdMS_TO_TICKS(1500));
     }
 
     char cmd[1024];
@@ -111,7 +130,7 @@ esp_err_t notify_gmail(const char *subject, const char *body) {
     if (smtp_cmd(tls, cmd, "250") != ESP_OK) goto cleanup;
 
     smtp_cmd(tls, "QUIT\r\n", "221");
-    ESP_LOGI(TAG, "Gmail notification delivered");
+    ESP_LOGI(TAG, "Gmail accepted the notification");
     res = ESP_OK;
 
 cleanup:
@@ -125,12 +144,12 @@ esp_err_t notify_telegram(const char *message) {
     enc_json_escape(message, esc_msg, sizeof(esc_msg));
     snprintf(payload, sizeof(payload), "{\"chat_id\":\"%s\",\"text\":\"%s\"}",
              SECRET_TG_CHAT_ID, esc_msg);
-    return https_post_json(url, NULL, payload);
+    return https_post_json("Telegram", url, NULL, payload);
 }
 
 esp_err_t notify_whatsapp(const char *message) {
     char url[192], auth[320], esc_msg[768], payload[1024];
-    snprintf(url, sizeof(url), "https://graph.facebook.com/v21.0/%s/messages",
+    snprintf(url, sizeof(url), "https://graph.facebook.com/v25.0/%s/messages",
              SECRET_WA_PHONE_NUMBER_ID);
     snprintf(auth, sizeof(auth), "Bearer %s", SECRET_WA_ACCESS_TOKEN);
     enc_json_escape(message, esc_msg, sizeof(esc_msg));
@@ -138,55 +157,52 @@ esp_err_t notify_whatsapp(const char *message) {
              "{\"messaging_product\":\"whatsapp\",\"to\":\"%s\",\"type\":\"text\","
              "\"text\":{\"body\":\"%s\"}}",
              SECRET_WA_RECIPIENT_E164, esc_msg);
-    return https_post_json(url, auth, payload);
+    return https_post_json("WhatsApp", url, auth, payload);
 }
 
-esp_err_t notify_x(const char *message) {
-    const char *url = "https://api.x.com/2/tweets";
-    time_t now = time(NULL);
-    uint32_t rnd = esp_random();
+#ifndef SECRET_DISCORD_WEBHOOK_URL
+#define SECRET_DISCORD_WEBHOOK_URL ""
+#endif
 
-    char nonce[32], ts[24];
-    snprintf(nonce, sizeof(nonce), "%08" PRIx32 "%08llx", rnd, (unsigned long long)now);
-    snprintf(ts, sizeof(ts), "%lld", (long long)now);
-
-    char params[512];
-    snprintf(params, sizeof(params),
-             "oauth_consumer_key=%s&oauth_nonce=%s&oauth_signature_method=HMAC-SHA1"
-             "&oauth_timestamp=%s&oauth_token=%s&oauth_version=1.0",
-             SECRET_X_CONSUMER_KEY, nonce, ts, SECRET_X_ACCESS_TOKEN);
-
-    char enc_url[128], enc_params[640], base_str[1024];
-    enc_url_rfc3986(url, enc_url, sizeof(enc_url));
-    enc_url_rfc3986(params, enc_params, sizeof(enc_params));
-    snprintf(base_str, sizeof(base_str), "POST&%s&%s", enc_url, enc_params);
-
-    char enc_cs[128], enc_ts[128], sig_key[260];
-    enc_url_rfc3986(SECRET_X_CONSUMER_SECRET, enc_cs, sizeof(enc_cs));
-    enc_url_rfc3986(SECRET_X_TOKEN_SECRET, enc_ts, sizeof(enc_ts));
-    snprintf(sig_key, sizeof(sig_key), "%s&%s", enc_cs, enc_ts);
-
-    uint8_t hmac[20];
-    enc_hmac_sha1((const uint8_t *)sig_key, strlen(sig_key),
-                  (const uint8_t *)base_str, strlen(base_str), hmac);
-
-    char sig_b64[64], sig_enc[96];
-    enc_base64(hmac, sizeof(hmac), sig_b64, sizeof(sig_b64));
-    enc_url_rfc3986(sig_b64, sig_enc, sizeof(sig_enc));
-
-    char auth[768];
-    snprintf(auth, sizeof(auth),
-             "OAuth oauth_consumer_key=\"%s\", oauth_nonce=\"%s\", "
-             "oauth_signature=\"%s\", oauth_signature_method=\"HMAC-SHA1\", "
-             "oauth_timestamp=\"%s\", oauth_token=\"%s\", oauth_version=\"1.0\"",
-             SECRET_X_CONSUMER_KEY, nonce, sig_enc, ts, SECRET_X_ACCESS_TOKEN);
-
-    char short_msg[260], esc_msg[512], payload[540];
-    snprintf(short_msg, sizeof(short_msg), "%.255s", message);
-    enc_json_escape(short_msg, esc_msg, sizeof(esc_msg));
-    snprintf(payload, sizeof(payload), "{\"text\":\"%s\"}", esc_msg);
-    return https_post_json(url, auth, payload);
+static esp_err_t notify_discord(const char *message) {
+    const char prefix[] = "https://discord.com/api/webhooks/";
+    const char *url = SECRET_DISCORD_WEBHOOK_URL;
+    if (strncmp(url, prefix, sizeof(prefix) - 1) != 0 || strpbrk(url, " \t\r\n?#")) {
+        ESP_LOGE(TAG, "Use the original Discord webhook URL");
+        return ESP_ERR_INVALID_ARG;
+    }
+    char escaped[1024], payload[1100];
+    enc_json_escape(message, escaped, sizeof(escaped));
+    snprintf(payload, sizeof(payload),
+             "{\"content\":\"%s\",\"allowed_mentions\":{\"parse\":[]}}", escaped);
+    return https_post_json("Discord", SECRET_DISCORD_WEBHOOK_URL "?wait=true", NULL, payload);
 }
+
+#if defined(SECRET_MESSENGER_PAGE_ID) && defined(SECRET_MESSENGER_ACCESS_TOKEN) && defined(SECRET_MESSENGER_PSID)
+static const char *dispatch_messenger(const char *message) {
+    const char *recipient = SECRET_MESSENGER_PSID;
+    if (!recipient[0] || !SECRET_MESSENGER_ACCESS_TOKEN[0] || !SECRET_MESSENGER_PAGE_ID[0])
+        return "OFF";
+    if (strspn(recipient, "0123456789") != strlen(recipient) ||
+        strcmp(recipient, SECRET_MESSENGER_PAGE_ID) == 0)
+        return "INVALID ID";
+
+    char escaped[1024], payload[1200];
+    enc_json_escape(message, escaped, sizeof(escaped));
+    int n = snprintf(payload, sizeof(payload),
+        "{\"recipient\":{\"id\":\"%s\"},\"messaging_type\":\"UPDATE\","
+        "\"message\":{\"text\":\"%s\"}}", recipient, escaped);
+    if (n < 0 || (size_t)n >= sizeof(payload)) return "FAIL";
+    return https_post_json("Messenger",
+        "https://graph.facebook.com/v25.0/" SECRET_MESSENGER_PAGE_ID "/messages",
+        "Bearer " SECRET_MESSENGER_ACCESS_TOKEN, payload) == ESP_OK ? "OK" : "FAIL";
+}
+#else
+static const char *dispatch_messenger(const char *message) {
+    (void)message;
+    return "OFF";
+}
+#endif
 
 void notifications_dispatch_all(const alert_event_t *ev) {
     char msg[512];
@@ -195,15 +211,31 @@ void notifications_dispatch_all(const alert_event_t *ev) {
     snprintf(subject, sizeof(subject), "[%s] Plant Alert: %s",
              SECRET_DEVICE_ID, monitoring_state_str(ev->state));
 
-    ESP_LOGI(TAG, "Dispatching 4-channel notification: %s", ev->reason);
+#ifdef PROJECT1_GMAIL_TEST
+    // Send one alert per boot during the isolated Gmail test.
+    static bool attempted = false;
+    if (attempted) return;
+    attempted = true;
+    ESP_LOGI(TAG, "Gmail test: %s", ev->reason);
+    esp_err_t result = notify_gmail(subject, msg);
+    ESP_LOGI(TAG, "Gmail test result: %s", result == ESP_OK ? "OK" : "FAIL");
+#else
+    ESP_LOGI(TAG, "Dispatching notification: %s", ev->reason);
     esp_err_t r_mail = notify_gmail(subject, msg);
     esp_err_t r_tg   = notify_telegram(msg);
-    esp_err_t r_wa   = notify_whatsapp(msg);
-    esp_err_t r_x    = notify_x(msg);
+    const char *whatsapp = "OFF";
+#if defined(PROJECT1_ENABLE_WHATSAPP) && PROJECT1_ENABLE_WHATSAPP
+    whatsapp = notify_whatsapp(msg) == ESP_OK ? "OK" : "FAIL";
+#endif
 
-    ESP_LOGI(TAG, "Delivery summary -> Gmail:%s TG:%s WA:%s X:%s",
+    const char *discord = "OFF";
+    if (SECRET_DISCORD_WEBHOOK_URL[0]) {
+        discord = notify_discord(msg) == ESP_OK ? "OK" : "FAIL";
+    }
+    const char *messenger = dispatch_messenger(msg);
+    ESP_LOGI(TAG, "Delivery summary -> Gmail:%s Telegram:%s WhatsApp:%s Discord:%s Messenger:%s",
              r_mail == ESP_OK ? "OK" : "FAIL",
              r_tg   == ESP_OK ? "OK" : "FAIL",
-             r_wa   == ESP_OK ? "OK" : "FAIL",
-             r_x    == ESP_OK ? "OK" : "FAIL");
+             whatsapp, discord, messenger);
+#endif
 }

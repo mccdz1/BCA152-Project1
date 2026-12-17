@@ -7,3 +7,12 @@ sdkconfig.*
 managed_components/
 include/secrets.h
 *.exe
+
+# Generated editor settings and local configuration
+.vscode/c_cpp_properties.json
+.vscode/launch.json
+.DS_Store
+.env
+.env.*
+build/
+*.log

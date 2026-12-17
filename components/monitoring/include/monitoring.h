@@ -4,16 +4,14 @@
 #include <stddef.h>
 #include <stdint.h>
 
-/* Reference voltages measured in the project's dry and wet soil pots. */
-#define SOIL_DRY_MV               2982
-#define SOIL_WET_MV               1701
+#define SOIL_DRY_MV               2980
+#define SOIL_WET_MV               1700
 
-/* Thresholds in calibrated moisture % (0% = bone dry, 100% = saturated wet) */
 #define MOISTURE_DRY_MAX_PCT      30.0f
 #define MOISTURE_WET_MIN_PCT      75.0f
 
 #define CONFIRM_SAMPLES_REQUIRED  3
-#define ALERT_COOLDOWN_SEC        900  /* 15 minutes default policy */
+#define ALERT_COOLDOWN_SEC        900
 
 typedef enum {
     PLANT_STATE_UNKNOWN = 0,
