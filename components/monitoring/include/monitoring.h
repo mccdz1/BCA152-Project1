@@ -12,6 +12,7 @@
 
 #define CONFIRM_SAMPLES_REQUIRED  3
 #define ALERT_COOLDOWN_SEC        900
+#define MONITOR_MAX_AGE_SEC       10
 
 typedef enum {
     PLANT_STATE_UNKNOWN = 0,
@@ -28,16 +29,20 @@ typedef struct {
     float humidity_pct;
     int soil_raw;
     int soil_mv;
+    int64_t sampled_at_sec;  /* Uptime at acquisition, independent of wall-clock sync. */
     int64_t timestamp_unix;
 } sensor_reading_t;
 
 typedef struct {
     plant_state_t state;
     plant_state_t prev_state;
+    bool environment_valid;
+    bool soil_valid;
     float temperature_c;
     float humidity_pct;
     float moisture_pct;
     int soil_mv;
+    int64_t sampled_at_sec;
     int64_t timestamp_unix;
     char reason[64];
 } alert_event_t;
@@ -46,11 +51,12 @@ typedef struct {
     plant_state_t confirmed_state;
     plant_state_t candidate_state;
     int candidate_count;
-    int64_t last_alert_time[5];
-    bool startup_reported;
+    int64_t last_alert_time[PLANT_STATE_SENSOR_FAULT + 1];
 } monitor_ctx_t;
 
 void monitoring_init(monitor_ctx_t *ctx);
+/* Both now_sec arguments use monotonic uptime. Validation only clears flags. */
+void monitoring_validate(sensor_reading_t *r, int64_t now_sec);
 /* Convert using either voltage direction. Equal references return -1. */
 float monitoring_mv_to_moisture_pct(int mv, int dry_mv, int wet_mv);
 plant_state_t monitoring_classify(const sensor_reading_t *r, float moisture_pct);
@@ -62,6 +68,7 @@ bool monitoring_process_reading(monitor_ctx_t *ctx,
                                 bool allow_startup_report,
                                 alert_event_t *out_event);
 
+/* A short buffer yields an empty string so a partial alert cannot be sent. */
 void monitoring_format_message(const char *device_id,
                                const alert_event_t *ev,
                                char *buf,
