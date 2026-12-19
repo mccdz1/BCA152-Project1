@@ -1,59 +1,76 @@
-# Project 1 - Smart Plant Monitoring
+# Smart Plant Monitoring
 
-BCA152 Microcontrollers — Project No. 1
+BCA152 Microcontrollers · Project 1
 
-## Hardware & Pin Mapping (ESP32-S3-N16R8)
+The ESP32-S3 checks the soil, air temperature and relative humidity every five seconds. It sends a message when a condition persists and when the soil returns to normal. The owner decides when to water the plant.
 
-| Component | Signal | ESP32-S3-N16R8 Pin | Notes |
-|---|---|---|---|
-| BME280 | `VCC` / `VIN` | `3V3` | Temperature and humidity |
-| BME280 | `GND` | `GND` | Common ground |
-| BME280 | `SDA` / `SDI` | `GPIO40` | I²C data |
-| BME280 | `SCL` / `SCK` | `GPIO41` | I²C clock |
-| BME280, if exposed | `CSB` | `3V3` | Selects I²C |
-| BME280, if exposed | `SDO` | `GND` | Selects address `0x76` |
-| Capacitive Soil Sensor | `VCC` | `3V3` | Keeps `AOUT` within ESP32-S3 ADC range |
-| Capacitive Soil Sensor | `GND` | `GND` | Common ground |
-| Capacitive Soil Sensor | `AOUT` / `AO` | `GPIO1` (`ADC1_CH0`) | Analog soil moisture reading |
+Our instructor approved the BME280 in place of the DHT22 and the change from X to the messaging channels below. Our team received alerts through Gmail, WhatsApp, Telegram, Discord and Messenger during the earlier board test. The [test record](docs/results/README.md) distinguishes that run from the later offline checks.
 
-The firmware checks for the BME280 at `0x76` and `0x77`. GPIO40 and GPIO41 are available when those pins are free of an external JTAG probe. If your BME280 breakout lacks pull-ups, connect a 4.7 kΩ resistor from each I²C line to 3V3.
+[Technical report](technical-report.pdf) · [Wiring](docs/architecture/wiring.svg) · [FreeRTOS tasks](docs/architecture/freertos-tasks.svg) · [Data flow](docs/architecture/data-flow.svg) · [Account setup](docs/services.md)
 
-The BME280 driver uses the [Bosch BME280 SensorAPI](https://github.com/boschsensortec/BME280_SensorAPI/tree/c90d419492e26dd95586598a794e65eb2760753a).
+![Sensor inputs, ESP32-S3 and five notification services](docs/architecture/system-block.svg)
 
-## Build Requirements
-- Visual Studio Code + PlatformIO IDE (`espressif32 @ 7.0.1`, `framework = espidf`, ESP-IDF `6.0.1`)
-- Board: `esp32-s3-devkitc-1` configured for 16 MB QIO Flash + 8 MB Octal PSRAM (`sdkconfig.defaults`)
+## Build in VS Code
 
-## Configuration Procedure
-1. Create `include/secrets.h` from `include/secrets.example.h` if needed.
-2. Leave the Wi-Fi SSID blank to check the sensors in the serial monitor. Enter your Wi-Fi and notification settings in `include/secrets.h` when you are ready to test alerts. Git ignores this file.
-3. Recheck `SOIL_DRY_MV` and `SOIL_WET_MV` in `components/monitoring/include/monitoring.h` when changing the probe or soil. The dry pot measured 2,945–3,024 mV across 43 readings, and the wet pot measured 1,656–1,748 mV across six readings. The current calibration maps 2,980 mV to 0% and 1,700 mV to 100%.
+Open **Project 1 - Smart Plant Monitoring.code-workspace** with the PlatformIO IDE extension. The firmware uses C and ESP-IDF with FreeRTOS. The selected board profile is `esp32-s3-devkitc-1` with flash and PSRAM settings for the **ESP32-S3 N16R8**. The stock PlatformIO board label can still show N8. The generated configuration selects 16 MB flash and octal PSRAM. The factory app partition is 4 MB.
 
-## Alerts
+| Tool | Version used |
+| --- | --- |
+| PlatformIO Core | 6.2.0 |
+| Espressif 32 platform | 7.0.1 |
+| ESP-IDF | 6.0.1 |
+| Xtensa GCC | 15.2.0 |
+| Host tests | Apple Clang 21.0.0, C11, POSIX shell |
 
-The plant monitor supports five notification services. To configure them, edit only the local copy of `include/secrets.h`. With Wi-Fi configured, the firmware attempts Gmail and Telegram on each alert. Set `SECRET_GMAIL_USER`, `SECRET_GMAIL_APP_PASS` and `SECRET_GMAIL_TO` for email. Set `SECRET_TG_BOT_TOKEN` and `SECRET_TG_CHAT_ID` for Telegram.
+1. Choose **Terminal → Run Build Task** to compile. A fresh checkout works with no accounts and no board. An empty Wi-Fi name selects sensor-only operation.
+2. Choose **Terminal → Run Test Task** for the native C checks. These require a local C compiler and `sh`. They do not access any accounts.
+3. To enable notifications, copy [include/secrets.example.h](include/secrets.example.h) to `include/secrets.h` only if that private file is absent. Follow the [account checklist](docs/services.md). After adding or removing the private header, run `pio run -e esp32s3_n16r8 -t clean` and rebuild so the compiler picks up the change.
+4. For a hardware demonstration, use **List USB ports** with the board connected through its UART USB port. Run **Upload ESP32-S3** only on the intended port. Use **Serial monitor** at 115200 baud. Stop the monitor before uploading again.
 
-For Messenger, use `SECRET_MESSENGER_PAGE_ID`, `SECRET_MESSENGER_ACCESS_TOKEN` and the recipient’s Page-scoped ID in `SECRET_MESSENGER_PSID`. Leave these fields empty to disable Messenger.
+You can also run both checks from the project directory.
 
-For optional Discord alerts, open **Server Settings → Integrations → Webhooks**, create a webhook for a text channel and copy its URL. In the private file `include/secrets.h`, set `#define SECRET_DISCORD_WEBHOOK_URL ""` with the URL inside the quotes. Leave it empty to disable Discord. Upload after changing it. The serial summary shows `Discord:OFF`, `Discord:OK` or `Discord:FAIL`.
+```sh
+pio run -e esp32s3_n16r8
+sh test/run.sh
+```
 
-For WhatsApp, set `PROJECT1_ENABLE_WHATSAPP` to `1` in the private `include/secrets.h`. Use the registered business sender's Phone Number ID for `SECRET_WA_PHONE_NUMBER_ID`, its messaging token for `SECRET_WA_ACCESS_TOKEN` and a different WhatsApp number with country code for `SECRET_WA_RECIPIENT_E164`. Rebuild and upload after changing these settings.
+## Wiring
 
-For a demo, set `DEMO_SEND_STARTUP_REPORT` to `1` in `include/secrets.h`. From the recipient account, send Hello to the registered WhatsApp sender before starting the board. This opens the 24-hour window for the firmware's plain-text alerts. For Messenger, message the connected Facebook Page from the recipient account. After three consecutive readings in the same state, check the serial monitor for `Delivery summary`. Each `OK` indicates that the service accepted the alert. Check the inbox and enabled chats to confirm receipt.
+Use the module labels and the [signal diagram](docs/architecture/wiring.svg). Both sensors share ground with the board.
 
-## Build, Flash, and Monitor in VS Code
-1. Open **Project 1 - Smart Plant Monitoring.code-workspace** in VS Code and connect the ESP32-S3-N16R8 via its **`UART`** USB-C port.
-2. Click **PlatformIO: Build** (checkmark icon) or **PlatformIO: Upload** (`→` icon) in the bottom VS Code status bar.
-3. Open **PlatformIO: Serial Monitor** at `115200` baud. Look for the air temperature, humidity, and soil values on a `Plant readings` line about every five seconds.
+| Part | Signal | ESP32-S3 connection |
+| --- | --- | --- |
+| BME280 breakout | VCC or VIN, GND | 3V3, GND |
+| BME280 breakout | SDA or SDI | GPIO40 |
+| BME280 breakout | SCL or SCK | GPIO41 |
+| BME280 with mode pins | CSB, SDO | 3V3, GND for address `0x76` |
+| Capacitive soil probe | VCC, GND | 3V3, GND |
+| Capacitive soil probe | AOUT or AO | GPIO1, ADC1 channel 0 |
 
-## Soil test results
+The sensor task probes `0x76` and `0x77`. Use 3.3 V compatible modules. If the breakout lacks pull-ups, fit a 4.7 kΩ pull-up on each I²C line to 3V3. Leave GPIO40 and GPIO41 free of external JTAG connections. See the [ESP-IDF I²C guide](https://docs.espressif.com/projects/esp-idf/en/v6.0.1/esp32s3/api-reference/peripherals/i2c.html) and [BME280 specifications](https://www.bosch-sensortec.com/products/environmental-sensors/humidity-sensors-bme280/). The included [Bosch BME280 SensorAPI](https://github.com/boschsensortec/BME280_SensorAPI/tree/c90d419492e26dd95586598a794e65eb2760753a) uses the [BSD 3-Clause license](components/sensors/bosch/LICENSE).
 
-These readings came from the ESP32 serial monitor after the new calibration was uploaded. Water was added to the same pot.
+## Calibration and alerts
 
-| Test point | Probe voltage | Soil moisture | Status |
-| --- | ---: | ---: | --- |
-| Semi-dry soil | 2,477 mV | 39.4% | NORMAL |
-| Last reading before watering | 2,651 mV | 25.8% | DRY |
-| After watering | 1,081 mV | 100.0% | WET |
+The dry pot produced **2,945–3,024 mV** over 43 readings. The wet pot produced **1,656–1,748 mV** over six. The current [calibration constants](components/monitoring/include/monitoring.h) round the recorded averages to 2,980 mV for dry and 1,700 mV for wet. Higher voltage means drier soil.
 
-The software caps moisture at 100% when the voltage falls below the wet reference of 1,700 mV. The BME280 reported 31.2 °C and 69.0% relative humidity in the final sample.
+`moisture = clamp(100 × (2980 − millivolts) / (2980 − 1700), 0, 100)`
+
+This relative index describes this probe and pot. The outer portions of the measured span flag the dry and wet ends, with a broad middle band to avoid frequent alerts during ordinary variation. Repeat both reference measurements at a consistent depth when changing the probe or soil. Tune the bands to the plant.
+
+| Reading | State |
+| --- | --- |
+| Below 30% | DRY |
+| 30% through 75% | NORMAL |
+| Above 75% | WET |
+| Invalid sensor data or a sample older than 10 s | SENSOR_FAULT |
+
+Each state requires three consecutive matching samples. A normal startup is quiet unless `DEMO_SEND_STARTUP_REPORT` is enabled. A confirmed abnormal condition alerts even at startup. NORMAL after a fault or extreme reading gives a recovery message. Each state has its own 900-second cooldown. A lasting abnormal condition can send a reminder after that interval. Cooldowns and queues reset on restart.
+
+## Reproduce the demonstration
+
+1. Check for `Plant readings` every five seconds. The log uses uptime until the clock syncs, then UTC.
+2. Test the probe in the reference samples. Keep it in each condition for at least three readings. Read the instantaneous state separately from a confirmed event.
+3. For an authorized messaging run, configure the five channels and set `DEMO_SEND_STARTUP_REPORT` to `1`. Send a message to the WhatsApp business sender and to the Messenger Page from their intended recipients shortly before starting.
+4. Match the device ID, measurement time, readings and reason in each inbox to the same serial event. `API acceptance` reports each provider's reply. Confirm receipt separately and save redacted evidence. Return the demo flag to `0` for normal operation.
+
+The [test plan](docs/results/README.md) covers invalid readings, Wi-Fi loss, service errors and recovery. The firmware never needs a private header in version control. Keep local builds, raw logs and account screenshots out of Git.
