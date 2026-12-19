@@ -9,6 +9,5 @@
 #define TIME_SYNCED_BIT    BIT1
 
 esp_err_t wifi_manager_start(const char *ssid, const char *pass);
-bool wifi_manager_wait_connected(TickType_t timeout_ticks);
+bool wifi_manager_wait_ready(TickType_t timeout_ticks);
 bool wifi_manager_is_connected(void);
-void wifi_manager_sync_time(void);

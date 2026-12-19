@@ -9,6 +9,7 @@
 #define I2C_TIMEOUT_MS 50
 
 static const char *TAG = "bme280";
+static bool needs_configuration;
 
 static int8_t read_registers(uint8_t reg, uint8_t *data, uint32_t length, void *device)
 {
@@ -124,12 +125,20 @@ esp_err_t bme280_sensor_init(gpio_num_t sda, gpio_num_t scl)
 
 esp_err_t bme280_sensor_read(environment_reading_t *reading)
 {
+    if (!reading) return ESP_ERR_INVALID_ARG;
     if (!sensor.intf_ptr) {
         return ESP_ERR_INVALID_STATE;
     }
 
+    /* A probe that lost power also lost its sampling configuration. */
+    if (needs_configuration) {
+        if (configure_sensor() != BME280_OK) return ESP_FAIL;
+        vTaskDelay(pdMS_TO_TICKS(10) + 1);
+        needs_configuration = false;
+    }
     struct bme280_data data;
     if (bme280_get_sensor_data(BME280_TEMP | BME280_HUM, &data, &sensor) != BME280_OK) {
+        needs_configuration = true;
         return ESP_FAIL;
     }
     reading->temperature_c = (float)data.temperature;

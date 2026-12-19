@@ -15,13 +15,19 @@ esp_err_t soil_moisture_init(adc_channel_t channel) {
         .unit_id = ADC_UNIT_1,
         .ulp_mode = ADC_ULP_MODE_DISABLE,
     };
-    ESP_ERROR_CHECK(adc_oneshot_new_unit(&unit_cfg, &s_adc_handle));
+    esp_err_t err = adc_oneshot_new_unit(&unit_cfg, &s_adc_handle);
+    if (err != ESP_OK) return err;
 
     adc_oneshot_chan_cfg_t chan_cfg = {
         .bitwidth = ADC_BITWIDTH_DEFAULT,
         .atten = ADC_ATTEN_DB_12,
     };
-    ESP_ERROR_CHECK(adc_oneshot_config_channel(s_adc_handle, s_channel, &chan_cfg));
+    err = adc_oneshot_config_channel(s_adc_handle, s_channel, &chan_cfg);
+    if (err != ESP_OK) {
+        adc_oneshot_del_unit(s_adc_handle);
+        s_adc_handle = NULL;
+        return err;
+    }
 
 #if ADC_CALI_SCHEME_CURVE_FITTING_SUPPORTED
     adc_cali_curve_fitting_config_t cali_cfg = {
@@ -53,13 +59,14 @@ esp_err_t soil_moisture_read(soil_reading_t *out) {
     int avg_raw = sum_raw / samples;
     int mv = 0;
     if (s_cali_handle) {
-        ESP_ERROR_CHECK(adc_cali_raw_to_voltage(s_cali_handle, avg_raw, &mv));
+        esp_err_t err = adc_cali_raw_to_voltage(s_cali_handle, avg_raw, &mv);
+        if (err != ESP_OK) return err;
     } else {
         mv = (avg_raw * 3100) / 4095;
     }
 
-    /* Detect disconnected (floating/rail) or shorted sensor */
-    if (mv < 200 || mv > 3250) {
+    /* A floating input can look plausible. Reject definite rails and bad voltages. */
+    if (avg_raw <= 0 || avg_raw >= 4095 || mv < 200 || mv > 3250) {
         ESP_LOGW(TAG, "Soil sensor voltage out of plausible range: %d mV (raw=%d)", mv, avg_raw);
         return ESP_ERR_INVALID_RESPONSE;
     }
