@@ -14,13 +14,12 @@
 #include "monitoring.h"
 #include "wifi_manager.h"
 #include "notifications.h"
+#include "alert_time.h"
 
 #define BME280_SDA_GPIO     GPIO_NUM_40
 #define BME280_SCL_GPIO     GPIO_NUM_41
 #define SOIL_ADC_CHANNEL    ADC_CHANNEL_0  /* GPIO1 on ESP32-S3-N16R8 */
 #define SAMPLE_PERIOD_MS    5000
-#define ALERT_MAX_AGE_SEC   90
-#define CLOCK_VALID_FROM    1700000000LL
 
 static const char *TAG = "main";
 static QueueHandle_t s_sensor_queue;
@@ -110,23 +109,14 @@ static void notification_task(void *arg) {
     (void)arg;
     alert_event_t ev;
     while (xQueueReceive(s_alert_queue, &ev, portMAX_DELAY) == pdTRUE) {
-        int64_t age = uptime_sec() - ev.sampled_at_sec;
-        if (age >= 0 && age < ALERT_MAX_AGE_SEC) {
-            const TickType_t wait = pdMS_TO_TICKS((ALERT_MAX_AGE_SEC - age) * 1000);
-            if (wifi_manager_wait_ready(wait)) {
-                age = uptime_sec() - ev.sampled_at_sec;
-                if (age >= 0 && age <= ALERT_MAX_AGE_SEC && time(NULL) >= CLOCK_VALID_FROM) {
-                    /* A sample acquired before SNTP still belongs to the acquisition time. */
-                    if (ev.timestamp_unix < CLOCK_VALID_FROM) {
-                        ev.timestamp_unix = (int64_t)time(NULL) - age;
-                    }
-                    notifications_dispatch_all(&ev);
-                    continue;
-                }
-            }
+        int left = alert_seconds_left(&ev, uptime_sec());
+        if (left && wifi_manager_wait_ready(pdMS_TO_TICKS(left * 1000)) &&
+            alert_prepare_time(&ev, uptime_sec(), time(NULL))) {
+            notifications_dispatch_all(&ev);
+        } else {
+            ESP_LOGW(TAG, "Dropped %s alert (expired or network/clock unavailable)",
+                     monitoring_state_str(ev.state));
         }
-        ESP_LOGW(TAG, "Dropped %s alert (expired or network/clock unavailable)",
-                 monitoring_state_str(ev.state));
     }
 }
 

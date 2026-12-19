@@ -14,3 +14,7 @@ echo "C flags: $*"
 "$compiler" "$@" -Icomponents/notifications/include \
     components/notifications/encoding.c test/test_encoding.c -o "$out/encoding"
 "$out/encoding"
+"$compiler" "$@" -Icomponents/notifications/include -Icomponents/monitoring/include \
+    components/monitoring/monitoring.c components/notifications/encoding.c \
+    test/test_replay.c -lm -o "$out/replay"
+"$out/replay"
