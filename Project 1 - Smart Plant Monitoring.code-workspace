@@ -1,5 +1,119 @@
 {
-    "folders": [
-        { "name": "Project 1 - Smart Plant Monitoring", "path": "." }
+  "folders": [
+    {
+      "path": "."
+    }
+  ],
+  "settings": {
+    "window.title": "Project 1 - Smart Plant Monitoring | ${activeEditorShort}",
+    "files.exclude": {
+      "**/.pio": true,
+      "**/managed_components": true,
+      "**/sdkconfig.esp32s3_n16r8": true
+    }
+  },
+  "tasks": {
+    "version": "2.0.0",
+    "tasks": [
+      {
+        "label": "Project 1 - Build ESP32-S3",
+        "type": "process",
+        "command": "pio",
+        "osx": {
+          "command": "${env:HOME}/.platformio/penv/bin/pio"
+        },
+        "windows": {
+          "command": "${env:USERPROFILE}\\.platformio\\penv\\Scripts\\pio.exe"
+        },
+        "args": [
+          "run",
+          "-e",
+          "esp32s3_n16r8"
+        ],
+        "problemMatcher": "$gcc",
+        "group": {
+          "kind": "build",
+          "isDefault": true
+        }
+      },
+      {
+        "label": "Project 1 - Test alert logic",
+        "type": "process",
+        "command": "sh",
+        "args": [
+          "test/run.sh"
+        ],
+        "group": {
+          "kind": "test",
+          "isDefault": true
+        },
+        "problemMatcher": "$gcc"
+      },
+      {
+        "label": "Project 1 - List USB ports",
+        "type": "process",
+        "command": "pio",
+        "osx": {
+          "command": "${env:HOME}/.platformio/penv/bin/pio"
+        },
+        "windows": {
+          "command": "${env:USERPROFILE}\\.platformio\\penv\\Scripts\\pio.exe"
+        },
+        "args": [
+          "device",
+          "list"
+        ],
+        "problemMatcher": []
+      },
+      {
+        "label": "Project 1 - Upload ESP32-S3",
+        "type": "process",
+        "command": "pio",
+        "osx": {
+          "command": "${env:HOME}/.platformio/penv/bin/pio"
+        },
+        "windows": {
+          "command": "${env:USERPROFILE}\\.platformio\\penv\\Scripts\\pio.exe"
+        },
+        "args": [
+          "run",
+          "-e",
+          "esp32s3_n16r8",
+          "-t",
+          "upload",
+          "--upload-port",
+          "${input:serialPort}"
+        ],
+        "problemMatcher": "$gcc"
+      },
+      {
+        "label": "Project 1 - Serial monitor",
+        "type": "process",
+        "command": "pio",
+        "osx": {
+          "command": "${env:HOME}/.platformio/penv/bin/pio"
+        },
+        "windows": {
+          "command": "${env:USERPROFILE}\\.platformio\\penv\\Scripts\\pio.exe"
+        },
+        "args": [
+          "device",
+          "monitor",
+          "--port",
+          "${input:serialPort}",
+          "--baud",
+          "115200"
+        ],
+        "problemMatcher": [],
+        "isBackground": true
+      }
+    ],
+    "inputs": [
+      {
+        "id": "serialPort",
+        "type": "promptString",
+        "description": "ESP32-S3 UART port shown by List USB ports"
+      }
     ]
+  }
 }
