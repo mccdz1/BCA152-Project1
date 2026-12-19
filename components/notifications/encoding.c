@@ -1,6 +1,17 @@
 #include "encoding.h"
 #include <string.h>
 
+bool valid_discord_webhook(const char *url) {
+    const char prefix[] = "https://discord.com/api/webhooks/";
+    if (!url || strncmp(url, prefix, sizeof(prefix) - 1) != 0) return false;
+    const char *id = url + (sizeof(prefix) - 1);
+    size_t n = strspn(id, "0123456789");
+    if (!n || id[n] != '/') return false;
+    const char *token = id + n + 1;
+    const char *allowed = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-.";
+    return *token && token[strspn(token, allowed)] == '\0';
+}
+
 static const char B64_TAB[] =
     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 

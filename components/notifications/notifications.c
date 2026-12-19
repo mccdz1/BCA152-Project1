@@ -269,12 +269,7 @@ esp_err_t notify_whatsapp(const char *message) {
 
 #ifndef PROJECT1_GMAIL_TEST
 static esp_err_t notify_discord(const char *message) {
-    const char prefix[] = "https://discord.com/api/webhooks/";
-    const char *url = SECRET_DISCORD_WEBHOOK_URL;
-    if (strncmp(url, prefix, sizeof(prefix) - 1) != 0) return ESP_ERR_INVALID_ARG;
-    const char *id = url + sizeof(prefix) - 1;
-    size_t len = strspn(id, "0123456789");
-    if (!len || id[len] != '/' || !valid_token(id + len + 1)) return ESP_ERR_INVALID_ARG;
+    if (!valid_discord_webhook(SECRET_DISCORD_WEBHOOK_URL)) return ESP_ERR_INVALID_ARG;
 
     char escaped[1024], payload[1152];
     if (!enc_json_escape(message, escaped, sizeof(escaped)) ||

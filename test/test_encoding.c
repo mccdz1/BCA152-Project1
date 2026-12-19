@@ -4,6 +4,13 @@
 #include <stdio.h>
 
 static void test_encoding(void) {
+    assert(!valid_discord_webhook(""));
+    assert(!valid_discord_webhook("https://discord.com/api/webhooks/"));
+    assert(!valid_discord_webhook("https://example.com/api/webhooks/42/example"));
+    assert(!valid_discord_webhook("https://discord.com/api/webhooks/42/"));
+    assert(!valid_discord_webhook("https://discord.com/api/webhooks/42/example?x=1"));
+    assert(valid_discord_webhook("https://discord.com/api/webhooks/42/example"));
+
     char out[96];
     const uint8_t bytes[] = "abcd";
     assert(enc_base64(bytes, 1, out, 5) && strcmp(out, "YQ==") == 0);
@@ -26,7 +33,9 @@ static void test_encoding(void) {
 
 static void test_response(void) {
     assert(response_accepted(TELEGRAM, "{\"ok\": true, \"result\": {\"message_id\":1}}"));
+    assert(response_accepted(TELEGRAM, "{\"result\":{\"message_id\":1},\"ok\":true}"));
     assert(!response_accepted(TELEGRAM, "{\"ok\":false,\"result\":{}}"));
+    assert(!response_accepted(TELEGRAM, "{\"ok\":true,\"result\":{}}"));
     assert(!response_accepted(TELEGRAM, "{\"ok\":true}"));
     assert(response_accepted(WHATSAPP, "{\"messages\":[{\"id\":\"wamid.example\"}]}"));
     assert(!response_accepted(WHATSAPP, "{\"messages\":[]}"));

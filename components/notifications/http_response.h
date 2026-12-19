@@ -31,12 +31,16 @@ static bool response_accepted(service_t service, const char *json) {
     switch (service) {
         case TELEGRAM: {
             const char *ok = field_value(json, "\"ok\"");
-            return strncmp(ok, "true", 4) == 0 && *skip_ws(ok + 4) == ',' &&
-                   *field_value(json, "\"result\"") == '{';
+            if (strncmp(ok, "true", 4) != 0) return false;
+            char next = *skip_ws(ok + 4);
+            const char *result = field_value(json, "\"result\"");
+            return (next == ',' || next == '}') && *result == '{' &&
+                   strspn(field_value(result, "\"message_id\""), "0123456789") != 0;
         }
         case WHATSAPP: {
             const char *messages = field_value(json, "\"messages\"");
-            return *messages == '[' && has_string_id(field_value(messages, "\"id\""));
+            return *messages == '[' && *skip_ws(messages + 1) == '{' &&
+                   has_string_id(field_value(messages, "\"id\""));
         }
         case DISCORD:
             return has_string_id(field_value(json, "\"id\""));
