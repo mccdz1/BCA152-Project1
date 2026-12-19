@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="480" viewBox="0 0 1200 480" role="img" aria-labelledby="title description">
+  <title id="title">Plant reading and alert data flow</title>
+  <desc id="description">Every five seconds the monitor checks the age and validity of air and soil readings. A valid sample is calibrated and classified as dry, normal or wet. An invalid sample yields a fault. Three matching samples confirm a state. Eligible alerts record the plant ID, measurement time, state, reason and readings.</desc>
+  <rect width="1200" height="480" fill="white"/>
+  <!-- Acquisition and validation -->
+  <g>
+  <rect x="9" y="10" width="280" height="129" rx="9" fill="#F5F8FA" stroke="#C0D1DD" stroke-width="2"/>
+  <text x="27" y="45" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#08695F" font-weight="700" text-anchor="start">SAMPLE EVERY 5 s</text>
+  <text x="27" y="82" font-family="Arial, Helvetica, sans-serif" font-size="23" fill="#15344A" font-weight="400" text-anchor="start">Temperature, humidity,</text>
+  <text x="27" y="112" font-family="Arial, Helvetica, sans-serif" font-size="23" fill="#15344A" font-weight="400" text-anchor="start">soil voltage and time</text>
+  <path d="M149 140L149 176" fill="none" stroke="#15344A" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M149 180L156.48 169L141.52 169Z" fill="#15344A" stroke="#15344A" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <rect x="9" y="184" width="280" height="126" rx="9" fill="#F5F8FA" stroke="#C0D1DD" stroke-width="2"/>
+  <text x="27" y="222" font-family="Arial, Helvetica, sans-serif" font-size="25" fill="#15344A" font-weight="700" text-anchor="start">Check the sample</text>
+  <text x="27" y="260" font-family="Arial, Helvetica, sans-serif" font-size="23" fill="#15344A" font-weight="400" text-anchor="start">Both sensors in range</text>
+  <text x="27" y="289" font-family="Arial, Helvetica, sans-serif" font-size="23" fill="#15344A" font-weight="400" text-anchor="start">and data still fresh?</text>
+  <path d="M290 246H318V98H406" fill="none" stroke="#08695F" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M409 98L398 105.48L398 90.52Z" fill="#08695F" stroke="#08695F" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <text x="339" y="84" font-family="Arial, Helvetica, sans-serif" font-size="22" fill="#08695F" font-weight="700" text-anchor="start">Yes</text>
+  <path d="M318 246V265H406" fill="none" stroke="#AA3733" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M409 265L398 272.48L398 257.52Z" fill="#AA3733" stroke="#AA3733" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <text x="340" y="251" font-family="Arial, Helvetica, sans-serif" font-size="22" fill="#AA3733" font-weight="700" text-anchor="start">No</text>
+  <circle cx="318" cy="246" r="5" fill="#15344A" stroke="none" stroke-width="2"/>
+  </g>
+  <!-- Moisture classification or sensor fault -->
+  <g>
+  <rect x="413" y="10" width="414" height="180" rx="9" fill="#FFFFFF" stroke="#C0D1DD" stroke-width="2"/>
+  <text x="620" y="48" font-family="Arial, Helvetica, sans-serif" font-size="25" fill="#15344A" font-weight="700" text-anchor="middle">Calibrate the soil reading</text>
+  <text x="620" y="84" font-family="Arial, Helvetica, sans-serif" font-size="22" fill="#425C6D" font-weight="400" text-anchor="middle">Map dry to wet from 0% to 100%.</text>
+  <rect x="426" y="103" width="116" height="75" rx="4" fill="#FFF4E6" stroke="none" stroke-width="2"/>
+  <text x="484" y="133" font-family="Arial, Helvetica, sans-serif" font-size="22" fill="#8E4B0B" font-weight="700" text-anchor="middle">DRY</text>
+  <text x="484" y="163" font-family="Arial, Helvetica, sans-serif" font-size="22" fill="#8E4B0B" font-weight="700" text-anchor="middle">&lt; 30%</text>
+  <rect x="546" y="103" width="149" height="75" rx="4" fill="#EAF6F3" stroke="none" stroke-width="2"/>
+  <text x="620.5" y="133" font-family="Arial, Helvetica, sans-serif" font-size="22" fill="#08695F" font-weight="700" text-anchor="middle">NORMAL</text>
+  <text x="620.5" y="163" font-family="Arial, Helvetica, sans-serif" font-size="22" fill="#08695F" font-weight="700" text-anchor="middle">30–75%</text>
+  <rect x="699" y="103" width="115" height="75" rx="4" fill="#EFF5FB" stroke="none" stroke-width="2"/>
+  <text x="756.5" y="133" font-family="Arial, Helvetica, sans-serif" font-size="22" fill="#255884" font-weight="700" text-anchor="middle">WET</text>
+  <text x="756.5" y="163" font-family="Arial, Helvetica, sans-serif" font-size="22" fill="#255884" font-weight="700" text-anchor="middle">&gt; 75%</text>
+  <rect x="413" y="219" width="414" height="91" rx="9" fill="#FFF1ED" stroke="#EAC4BF" stroke-width="2"/>
+  <text x="620" y="255" font-family="Arial, Helvetica, sans-serif" font-size="23" fill="#AA3733" font-weight="700" text-anchor="middle">SENSOR_FAULT</text>
+  <text x="620" y="290" font-family="Arial, Helvetica, sans-serif" font-size="22" fill="#15344A" font-weight="400" text-anchor="middle">Flag unavailable measurements.</text>
+  <path d="M828 98H857V265H828M857 162H885" fill="none" stroke="#15344A" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="857" cy="162" r="5" fill="#15344A" stroke="none" stroke-width="2"/>
+  <path d="M887 162L876 169.48L876 154.52Z" fill="#15344A" stroke="#15344A" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+  <!-- State confirmation -->
+  <g>
+  <rect x="891" y="10" width="300" height="300" rx="9" fill="#F5F8FA" stroke="#C0D1DD" stroke-width="2"/>
+  <path d="M891 70V19q0 -9 9 -9h282q9 0 9 9V70Z" fill="#15344A" stroke="#15344A" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+  <text x="1041" y="49" font-family="Arial, Helvetica, sans-serif" font-size="27" fill="#FFFFFF" font-weight="700" text-anchor="middle">Alert rules</text>
+  <text x="910" y="106" font-family="Arial, Helvetica, sans-serif" font-size="23" fill="#15344A" font-weight="400" text-anchor="start">Confirm the state after</text>
+  <text x="910" y="137" font-family="Arial, Helvetica, sans-serif" font-size="23" fill="#15344A" font-weight="700" text-anchor="start">3 matching samples.</text>
+  <text x="910" y="181" font-family="Arial, Helvetica, sans-serif" font-size="23" fill="#15344A" font-weight="400" text-anchor="start">Apply a 900 s cooldown</text>
+  <text x="910" y="212" font-family="Arial, Helvetica, sans-serif" font-size="23" fill="#15344A" font-weight="400" text-anchor="start">for each state.</text>
+  <text x="910" y="256" font-family="Arial, Helvetica, sans-serif" font-size="23" fill="#425C6D" font-weight="400" text-anchor="start">Log each reading even</text>
+  <text x="910" y="287" font-family="Arial, Helvetica, sans-serif" font-size="23" fill="#425C6D" font-weight="400" text-anchor="start">when no alert is due.</text>
+  <path d="M1041 311L1041 349" fill="none" stroke="#255884" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M1041 353L1048.48 342L1033.52 342Z" fill="#255884" stroke="#255884" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <text x="1023" y="341" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#255884" font-weight="700" text-anchor="end">When an alert is due</text>
+  </g>
+  <!-- Outgoing record -->
+  <g>
+  <rect x="9" y="357" width="1182" height="114" rx="9" fill="#EFF5FB" stroke="#B6CBDF" stroke-width="2"/>
+  <text x="28" y="401" font-family="Arial, Helvetica, sans-serif" font-size="25" fill="#255884" font-weight="700" text-anchor="start">Queue alert</text>
+  <text x="28" y="439" font-family="Arial, Helvetica, sans-serif" font-size="25" fill="#255884" font-weight="700" text-anchor="start">for delivery</text>
+  <path d="M199 376L199 453" fill="none" stroke="#B6CBDF" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <text x="227" y="401" font-family="Arial, Helvetica, sans-serif" font-size="23" fill="#15344A" font-weight="400" text-anchor="start">Device ID, measurement time, status, reason, temperature, humidity and soil moisture.</text>
+  <text x="227" y="440" font-family="Arial, Helvetica, sans-serif" font-size="23" fill="#15344A" font-weight="400" text-anchor="start">Send over Wi-Fi and record each service’s response.</text>
+  </g>
+</svg>

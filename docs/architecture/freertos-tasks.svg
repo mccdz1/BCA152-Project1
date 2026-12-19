@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="480" viewBox="0 0 1200 480" role="img" aria-labelledby="title description">
+  <title id="title">FreeRTOS task architecture</title>
+  <desc id="description">The sensor, monitor and notification tasks exchange copies through two queues that hold eight readings and four events. Only the notifier waits for the Wi-Fi and time event bits. Sensor acquisition continues while offline.</desc>
+  <rect width="1200" height="480" fill="white"/>
+  <!-- Task priorities and ownership -->
+  <g>
+  <rect x="9" y="10" width="300" height="254" rx="9" fill="#F5F8FA" stroke="#C0D1DD" stroke-width="2"/>
+  <path d="M9 72V19q0 -9 9 -9h282q9 0 9 9V72Z" fill="#08695F" stroke="#08695F" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+  <text x="159" y="50" font-family="Arial, Helvetica, sans-serif" font-size="28" fill="#FFFFFF" font-weight="700" text-anchor="middle">Sensor task</text>
+  <text x="159" y="105" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#08695F" font-weight="700" text-anchor="middle">Priority 5   ·   4,096 B stack</text>
+  <text x="27" y="143" font-family="Arial, Helvetica, sans-serif" font-size="23" fill="#15344A" font-weight="400" text-anchor="start">Read both sensors</text>
+  <text x="27" y="171" font-family="Arial, Helvetica, sans-serif" font-size="23" fill="#15344A" font-weight="400" text-anchor="start">every 5 seconds.</text>
+  <text x="27" y="209" font-family="Arial, Helvetica, sans-serif" font-size="23" fill="#425C6D" font-weight="400" text-anchor="start">Owns the sensor drivers</text>
+  <text x="27" y="237" font-family="Arial, Helvetica, sans-serif" font-size="23" fill="#425C6D" font-weight="400" text-anchor="start">and sample timing.</text>
+  <rect x="450" y="10" width="300" height="254" rx="9" fill="#F5F8FA" stroke="#C0D1DD" stroke-width="2"/>
+  <path d="M450 72V19q0 -9 9 -9h282q9 0 9 9V72Z" fill="#15344A" stroke="#15344A" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+  <text x="600" y="50" font-family="Arial, Helvetica, sans-serif" font-size="28" fill="#FFFFFF" font-weight="700" text-anchor="middle">Monitor task</text>
+  <text x="600" y="105" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#15344A" font-weight="700" text-anchor="middle">Priority 4   ·   4,096 B stack</text>
+  <text x="468" y="143" font-family="Arial, Helvetica, sans-serif" font-size="23" fill="#15344A" font-weight="400" text-anchor="start">Validate readings and</text>
+  <text x="468" y="171" font-family="Arial, Helvetica, sans-serif" font-size="23" fill="#15344A" font-weight="400" text-anchor="start">confirm the plant state.</text>
+  <text x="468" y="209" font-family="Arial, Helvetica, sans-serif" font-size="23" fill="#425C6D" font-weight="400" text-anchor="start">Owns state history and</text>
+  <text x="468" y="237" font-family="Arial, Helvetica, sans-serif" font-size="23" fill="#425C6D" font-weight="400" text-anchor="start">cooldown timers.</text>
+  <rect x="891" y="10" width="300" height="254" rx="9" fill="#F5F8FA" stroke="#C0D1DD" stroke-width="2"/>
+  <path d="M891 72V19q0 -9 9 -9h282q9 0 9 9V72Z" fill="#255884" stroke="#255884" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+  <text x="1041" y="50" font-family="Arial, Helvetica, sans-serif" font-size="28" fill="#FFFFFF" font-weight="700" text-anchor="middle">Notification task</text>
+  <text x="1041" y="105" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#255884" font-weight="700" text-anchor="middle">Priority 3   ·   12,288 B stack</text>
+  <text x="909" y="143" font-family="Arial, Helvetica, sans-serif" font-size="23" fill="#15344A" font-weight="400" text-anchor="start">Send eligible alerts and</text>
+  <text x="909" y="171" font-family="Arial, Helvetica, sans-serif" font-size="23" fill="#15344A" font-weight="400" text-anchor="start">log each service result.</text>
+  <text x="909" y="209" font-family="Arial, Helvetica, sans-serif" font-size="23" fill="#425C6D" font-weight="400" text-anchor="start">Owns network requests</text>
+  <text x="909" y="237" font-family="Arial, Helvetica, sans-serif" font-size="23" fill="#425C6D" font-weight="400" text-anchor="start">and delivery retries.</text>
+  </g>
+  <!-- Copy-by-value queues -->
+  <g>
+  <text x="379" y="85" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#425C6D" font-weight="700" text-anchor="middle">Queue</text>
+  <rect x="328.5" y="106" width="10" height="26" rx="1.5" fill="#08695F" stroke="none" stroke-width="2"/>
+  <rect x="341.5" y="106" width="10" height="26" rx="1.5" fill="#08695F" stroke="none" stroke-width="2"/>
+  <rect x="354.5" y="106" width="10" height="26" rx="1.5" fill="#08695F" stroke="none" stroke-width="2"/>
+  <rect x="367.5" y="106" width="10" height="26" rx="1.5" fill="#08695F" stroke="none" stroke-width="2"/>
+  <rect x="380.5" y="106" width="10" height="26" rx="1.5" fill="#08695F" stroke="none" stroke-width="2"/>
+  <rect x="393.5" y="106" width="10" height="26" rx="1.5" fill="#08695F" stroke="none" stroke-width="2"/>
+  <rect x="406.5" y="106" width="10" height="26" rx="1.5" fill="#08695F" stroke="none" stroke-width="2"/>
+  <rect x="419.5" y="106" width="10" height="26" rx="1.5" fill="#08695F" stroke="none" stroke-width="2"/>
+  <path d="M310 148L442 148" fill="none" stroke="#08695F" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M446 148L435 155.48L435 140.52Z" fill="#08695F" stroke="#08695F" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <text x="379" y="183" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#08695F" font-weight="700" text-anchor="middle">8 readings</text>
+  <text x="820" y="85" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#425C6D" font-weight="700" text-anchor="middle">Queue</text>
+  <rect x="777.5" y="106" width="19" height="26" rx="1.5" fill="#255884" stroke="none" stroke-width="2"/>
+  <rect x="799.5" y="106" width="19" height="26" rx="1.5" fill="#255884" stroke="none" stroke-width="2"/>
+  <rect x="821.5" y="106" width="19" height="26" rx="1.5" fill="#255884" stroke="none" stroke-width="2"/>
+  <rect x="843.5" y="106" width="19" height="26" rx="1.5" fill="#255884" stroke="none" stroke-width="2"/>
+  <path d="M751 148L883 148" fill="none" stroke="#255884" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M887 148L876 155.48L876 140.52Z" fill="#255884" stroke="#255884" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <text x="820" y="183" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#255884" font-weight="700" text-anchor="middle">4 events</text>
+  </g>
+  <!-- Scheduling and network events -->
+  <g>
+  <rect x="9" y="296" width="605" height="173" rx="9" fill="#FFFFFF" stroke="#C0D1DD" stroke-width="2"/>
+  <text x="30" y="336" font-family="Arial, Helvetica, sans-serif" font-size="25" fill="#15344A" font-weight="700" text-anchor="start">Queue behavior</text>
+  <text x="30" y="375" font-family="Arial, Helvetica, sans-serif" font-size="23" fill="#15344A" font-weight="400" text-anchor="start">Each send copies one complete record.</text>
+  <text x="30" y="410" font-family="Arial, Helvetica, sans-serif" font-size="23" fill="#15344A" font-weight="400" text-anchor="start">If a queue fills, its producer logs and drops</text>
+  <text x="30" y="443" font-family="Arial, Helvetica, sans-serif" font-size="23" fill="#15344A" font-weight="400" text-anchor="start">the new item so sampling can continue.</text>
+  <rect x="640" y="296" width="551" height="173" rx="9" fill="#EFF5FB" stroke="#B6CBDF" stroke-width="2"/>
+  <path d="M1041 296V270" fill="none" stroke="#255884" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 5"/>
+  <path d="M1041 268L1034.2 278L1047.8 278Z" fill="#255884" stroke="#255884" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <g transform="translate(664 310)">
+  <path d="M-3 10Q18 -7 39 10M3 17Q18 5 33 17M9 24Q18 17 27 24" fill="none" stroke="#255884" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="18" cy="31" r="3" fill="#255884" stroke="none" stroke-width="2"/>
+  </g>
+  <text x="726" y="337" font-family="Arial, Helvetica, sans-serif" font-size="25" fill="#255884" font-weight="700" text-anchor="start">Wi-Fi event group</text>
+  <text x="664" y="375" font-family="Arial, Helvetica, sans-serif" font-size="23" fill="#15344A" font-weight="400" text-anchor="start">Only the notifier waits for both an IP</text>
+  <text x="664" y="409" font-family="Arial, Helvetica, sans-serif" font-size="23" fill="#15344A" font-weight="400" text-anchor="start">address (GOT_IP) and a synced clock.</text>
+  <text x="664" y="443" font-family="Arial, Helvetica, sans-serif" font-size="23" fill="#15344A" font-weight="400" text-anchor="start">A disconnect clears the connection bit.</text>
+  </g>
+</svg>

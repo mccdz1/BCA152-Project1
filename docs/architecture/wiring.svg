@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="480" viewBox="0 0 1200 480" role="img" aria-labelledby="title description">
+  <title id="title">ESP32-S3-N16R8 sensor wiring</title>
+  <desc id="description">Connect both modules to the shared 3V3 and GND pins. The BME280 data line goes to GPIO40 and clock to GPIO41. Connect the capacitive probe output to GPIO1, ADC1 channel 0. Connections are by printed pin label, not physical pin order.</desc>
+  <rect width="1200" height="480" fill="white"/>
+  <!-- Modules -->
+  <g>
+  <rect x="9" y="10" width="292" height="359" rx="9" fill="#F5F8FA" stroke="#C0D1DD" stroke-width="2"/>
+  <path d="M9 88V19q0 -9 9 -9h274q9 0 9 9V88Z" fill="#08695F" stroke="#08695F" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+  <text x="155" y="44" font-family="Arial, Helvetica, sans-serif" font-size="28" fill="#FFFFFF" font-weight="700" text-anchor="middle">BME280</text>
+  <text x="155" y="72" font-family="Arial, Helvetica, sans-serif" font-size="22" fill="#FFFFFF" font-weight="400" text-anchor="middle">I²C breakout</text>
+  <rect x="452" y="10" width="296" height="359" rx="9" fill="#F5F8FA" stroke="#C0D1DD" stroke-width="2"/>
+  <path d="M452 88V19q0 -9 9 -9h278q9 0 9 9V88Z" fill="#15344A" stroke="#15344A" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+  <text x="600" y="44" font-family="Arial, Helvetica, sans-serif" font-size="28" fill="#FFFFFF" font-weight="700" text-anchor="middle">ESP32-S3</text>
+  <text x="600" y="72" font-family="Arial, Helvetica, sans-serif" font-size="22" fill="#FFFFFF" font-weight="400" text-anchor="middle">N16R8</text>
+  <rect x="899" y="10" width="292" height="285" rx="9" fill="#F5F8FA" stroke="#C0D1DD" stroke-width="2"/>
+  <path d="M899 88V19q0 -9 9 -9h274q9 0 9 9V88Z" fill="#255884" stroke="#255884" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+  <text x="1045" y="44" font-family="Arial, Helvetica, sans-serif" font-size="28" fill="#FFFFFF" font-weight="700" text-anchor="middle">Capacitive probe</text>
+  <text x="1045" y="72" font-family="Arial, Helvetica, sans-serif" font-size="22" fill="#FFFFFF" font-weight="400" text-anchor="middle">Analog soil sensor</text>
+  </g>
+  <!-- Shared rails -->
+  <g>
+  <text x="274" y="133" font-family="Arial, Helvetica, sans-serif" font-size="25" fill="#AA3733" font-weight="700" text-anchor="end">VCC / VIN</text>
+  <text x="925" y="133" font-family="Arial, Helvetica, sans-serif" font-size="25" fill="#AA3733" font-weight="700" text-anchor="start">VCC</text>
+  <text x="600" y="133" font-family="Arial, Helvetica, sans-serif" font-size="25" fill="#AA3733" font-weight="700" text-anchor="middle">3V3</text>
+  <path d="M301 124L452 124" fill="none" stroke="#AA3733" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="301" cy="124" r="8" fill="#FFFFFF" stroke="#AA3733" stroke-width="3"/>
+  <circle cx="301" cy="124" r="3" fill="#AA3733" stroke="none" stroke-width="2"/>
+  <circle cx="452" cy="124" r="8" fill="#FFFFFF" stroke="#AA3733" stroke-width="3"/>
+  <circle cx="452" cy="124" r="3" fill="#AA3733" stroke="none" stroke-width="2"/>
+  <text x="376.5" y="113" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#AA3733" font-weight="700" text-anchor="middle">3.3 V</text>
+  <path d="M748 124L899 124" fill="none" stroke="#AA3733" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="748" cy="124" r="8" fill="#FFFFFF" stroke="#AA3733" stroke-width="3"/>
+  <circle cx="748" cy="124" r="3" fill="#AA3733" stroke="none" stroke-width="2"/>
+  <circle cx="899" cy="124" r="8" fill="#FFFFFF" stroke="#AA3733" stroke-width="3"/>
+  <circle cx="899" cy="124" r="3" fill="#AA3733" stroke="none" stroke-width="2"/>
+  <text x="823.5" y="113" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#AA3733" font-weight="700" text-anchor="middle">3.3 V</text>
+  <path d="M469 124L543 124" fill="none" stroke="#AA3733" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M657 124L731 124" fill="none" stroke="#AA3733" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <text x="274" y="194" font-family="Arial, Helvetica, sans-serif" font-size="25" fill="#15344A" font-weight="700" text-anchor="end">GND</text>
+  <text x="925" y="194" font-family="Arial, Helvetica, sans-serif" font-size="25" fill="#15344A" font-weight="700" text-anchor="start">GND</text>
+  <text x="600" y="194" font-family="Arial, Helvetica, sans-serif" font-size="25" fill="#15344A" font-weight="700" text-anchor="middle">GND</text>
+  <path d="M301 185L452 185" fill="none" stroke="#15344A" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="301" cy="185" r="8" fill="#FFFFFF" stroke="#15344A" stroke-width="3"/>
+  <circle cx="301" cy="185" r="3" fill="#15344A" stroke="none" stroke-width="2"/>
+  <circle cx="452" cy="185" r="8" fill="#FFFFFF" stroke="#15344A" stroke-width="3"/>
+  <circle cx="452" cy="185" r="3" fill="#15344A" stroke="none" stroke-width="2"/>
+  <text x="376.5" y="174" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#15344A" font-weight="700" text-anchor="middle">Ground</text>
+  <path d="M748 185L899 185" fill="none" stroke="#15344A" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="748" cy="185" r="8" fill="#FFFFFF" stroke="#15344A" stroke-width="3"/>
+  <circle cx="748" cy="185" r="3" fill="#15344A" stroke="none" stroke-width="2"/>
+  <circle cx="899" cy="185" r="8" fill="#FFFFFF" stroke="#15344A" stroke-width="3"/>
+  <circle cx="899" cy="185" r="3" fill="#15344A" stroke="none" stroke-width="2"/>
+  <text x="823.5" y="174" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#15344A" font-weight="700" text-anchor="middle">Ground</text>
+  <path d="M469 185L543 185" fill="none" stroke="#15344A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M657 185L731 185" fill="none" stroke="#15344A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+  <!-- I2C and ADC lines -->
+  <g>
+  <text x="274" y="262" font-family="Arial, Helvetica, sans-serif" font-size="25" fill="#08695F" font-weight="700" text-anchor="end">SDA / SDI</text>
+  <text x="474" y="262" font-family="Arial, Helvetica, sans-serif" font-size="25" fill="#08695F" font-weight="700" text-anchor="start">GPIO40</text>
+  <path d="M301 253L452 253" fill="none" stroke="#08695F" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="301" cy="253" r="8" fill="#FFFFFF" stroke="#08695F" stroke-width="3"/>
+  <circle cx="301" cy="253" r="3" fill="#08695F" stroke="none" stroke-width="2"/>
+  <circle cx="452" cy="253" r="8" fill="#FFFFFF" stroke="#08695F" stroke-width="3"/>
+  <circle cx="452" cy="253" r="3" fill="#08695F" stroke="none" stroke-width="2"/>
+  <text x="376.5" y="242" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#08695F" font-weight="700" text-anchor="middle">Data</text>
+  <text x="274" y="335" font-family="Arial, Helvetica, sans-serif" font-size="25" fill="#69459B" font-weight="700" text-anchor="end">SCL / SCK</text>
+  <text x="474" y="335" font-family="Arial, Helvetica, sans-serif" font-size="25" fill="#69459B" font-weight="700" text-anchor="start">GPIO41</text>
+  <path d="M301 326L452 326" fill="none" stroke="#69459B" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="301" cy="326" r="8" fill="#FFFFFF" stroke="#69459B" stroke-width="3"/>
+  <circle cx="301" cy="326" r="3" fill="#69459B" stroke="none" stroke-width="2"/>
+  <circle cx="452" cy="326" r="8" fill="#FFFFFF" stroke="#69459B" stroke-width="3"/>
+  <circle cx="452" cy="326" r="3" fill="#69459B" stroke="none" stroke-width="2"/>
+  <text x="376.5" y="315" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#69459B" font-weight="700" text-anchor="middle">Clock</text>
+  <text x="726" y="262" font-family="Arial, Helvetica, sans-serif" font-size="25" fill="#255884" font-weight="700" text-anchor="end">GPIO1</text>
+  <text x="726" y="293" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#255884" font-weight="400" text-anchor="end">ADC1_CH0</text>
+  <text x="925" y="262" font-family="Arial, Helvetica, sans-serif" font-size="25" fill="#255884" font-weight="700" text-anchor="start">AOUT / AO</text>
+  <path d="M748 253L899 253" fill="none" stroke="#255884" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="748" cy="253" r="8" fill="#FFFFFF" stroke="#255884" stroke-width="3"/>
+  <circle cx="748" cy="253" r="3" fill="#255884" stroke="none" stroke-width="2"/>
+  <circle cx="899" cy="253" r="8" fill="#FFFFFF" stroke="#255884" stroke-width="3"/>
+  <circle cx="899" cy="253" r="3" fill="#255884" stroke="none" stroke-width="2"/>
+  <text x="823.5" y="242" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#255884" font-weight="700" text-anchor="middle">Analog</text>
+  </g>
+  <!-- Wiring notes -->
+  <g>
+  <text x="1045" y="333" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#425C6D" font-weight="700" text-anchor="middle">Match printed labels</text>
+  <text x="1045" y="359" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#425C6D" font-weight="400" text-anchor="middle">on each module.</text>
+  <path d="M9 389L1191 389" fill="none" stroke="#C0D1DD" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <text x="10" y="424" font-family="Arial, Helvetica, sans-serif" font-size="23" fill="#08695F" font-weight="700" text-anchor="start">BME280</text>
+  <text x="146" y="424" font-family="Arial, Helvetica, sans-serif" font-size="23" fill="#15344A" font-weight="400" text-anchor="start">If exposed, connect CSB to 3V3 and SDO to GND for address 0x76.</text>
+  <text x="10" y="461" font-family="Arial, Helvetica, sans-serif" font-size="23" fill="#08695F" font-weight="700" text-anchor="start">Pull-ups</text>
+  <text x="146" y="461" font-family="Arial, Helvetica, sans-serif" font-size="23" fill="#15344A" font-weight="400" text-anchor="start">If absent on the breakout, add one 4.7 kΩ resistor from SDA to 3V3 and one from SCL to 3V3.</text>
+  </g>
+</svg>

@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="480" viewBox="0 0 1200 480" role="img" aria-labelledby="title description">
+  <title id="title">Smart plant monitor system blocks</title>
+  <desc id="description">Air and soil sensors feed the ESP32-S3. Firmware processes measurements locally. The computer receives logs over USB. Wi-Fi carries Gmail over secure SMTP and four messaging services over HTTPS.</desc>
+  <rect width="1200" height="480" fill="white"/>
+  <!-- Local inputs -->
+  <g>
+  <text x="10" y="29" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#08695F" font-weight="700" text-anchor="start">SENSORS</text>
+  <path d="M132 22L296 22" fill="none" stroke="#C0D1DD" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <rect x="9" y="52" width="287" height="144" rx="9" fill="#EAF6F3" stroke="#AFD5CA" stroke-width="2"/>
+  <g transform="translate(28 70)">
+  <path d="M8 20V4a5 5 0 1 1 10 0v16a9 9 0 1 1-10 0M13 10v17M25 6h7M25 14h4M25 22h7" fill="none" stroke="#08695F" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="13" cy="27" r="3.5" fill="#08695F" stroke="none" stroke-width="2"/>
+  </g>
+  <text x="80" y="98" font-family="Arial, Helvetica, sans-serif" font-size="27" fill="#08695F" font-weight="700" text-anchor="start">BME280</text>
+  <text x="28" y="140" font-family="Arial, Helvetica, sans-serif" font-size="23" fill="#15344A" font-weight="400" text-anchor="start">Air temperature (°C)</text>
+  <text x="28" y="172" font-family="Arial, Helvetica, sans-serif" font-size="23" fill="#15344A" font-weight="400" text-anchor="start">Relative humidity (%)</text>
+  <path d="M297 125L399 125" fill="none" stroke="#08695F" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M403 125L392 132.48L392 117.52Z" fill="#08695F" stroke="#08695F" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <text x="350" y="111" font-family="Arial, Helvetica, sans-serif" font-size="22" fill="#08695F" font-weight="700" text-anchor="middle">I²C</text>
+  <rect x="9" y="221" width="287" height="144" rx="9" fill="#EAF6F3" stroke="#AFD5CA" stroke-width="2"/>
+  <g transform="translate(28 239)">
+  <path d="M1 28h13M23 28h12M4 35h27M18 25C-1 24 11 11 18 1C25 11 37 24 18 25Z" fill="none" stroke="#08695F" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+  <text x="80" y="267" font-family="Arial, Helvetica, sans-serif" font-size="27" fill="#08695F" font-weight="700" text-anchor="start">Soil probe</text>
+  <text x="28" y="309" font-family="Arial, Helvetica, sans-serif" font-size="23" fill="#15344A" font-weight="400" text-anchor="start">Capacitive sensor</text>
+  <text x="28" y="341" font-family="Arial, Helvetica, sans-serif" font-size="23" fill="#15344A" font-weight="400" text-anchor="start">Analog voltage (mV)</text>
+  <path d="M297 294L399 294" fill="none" stroke="#08695F" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M403 294L392 301.48L392 286.52Z" fill="#08695F" stroke="#08695F" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <text x="350" y="280" font-family="Arial, Helvetica, sans-serif" font-size="22" fill="#08695F" font-weight="700" text-anchor="middle">ADC1</text>
+  </g>
+  <!-- Local processing -->
+  <g>
+  <text x="408" y="29" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#15344A" font-weight="700" text-anchor="start">CONTROLLER</text>
+  <path d="M572 22L740 22" fill="none" stroke="#C0D1DD" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <rect x="407" y="52" width="333" height="313" rx="9" fill="#F5F8FA" stroke="#C0D1DD" stroke-width="2"/>
+  <path d="M407 122V61q0 -9 9 -9h315q9 0 9 9V122Z" fill="#15344A" stroke="#15344A" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+  <text x="573.5" y="96" font-family="Arial, Helvetica, sans-serif" font-size="29" fill="#FFFFFF" font-weight="700" text-anchor="middle">ESP32-S3  ·  N16R8</text>
+  <circle cx="443" cy="162" r="16" fill="#15344A" stroke="none" stroke-width="2"/>
+  <text x="443" y="169" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#FFFFFF" font-weight="700" text-anchor="middle">1</text>
+  <text x="476" y="170" font-family="Arial, Helvetica, sans-serif" font-size="25" fill="#15344A" font-weight="700" text-anchor="start">Read sensors</text>
+  <path d="M425 199L722 199" fill="none" stroke="#C0D1DD" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="443" cy="239" r="16" fill="#15344A" stroke="none" stroke-width="2"/>
+  <text x="443" y="246" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#FFFFFF" font-weight="700" text-anchor="middle">2</text>
+  <text x="476" y="247" font-family="Arial, Helvetica, sans-serif" font-size="25" fill="#15344A" font-weight="700" text-anchor="start">Check plant state</text>
+  <path d="M425 276L722 276" fill="none" stroke="#C0D1DD" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="443" cy="316" r="16" fill="#15344A" stroke="none" stroke-width="2"/>
+  <text x="443" y="323" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#FFFFFF" font-weight="700" text-anchor="middle">3</text>
+  <text x="476" y="324" font-family="Arial, Helvetica, sans-serif" font-size="25" fill="#15344A" font-weight="700" text-anchor="start">Dispatch alerts</text>
+  </g>
+  <!-- Secure transport -->
+  <g>
+  <text x="878" y="29" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#255884" font-weight="700" text-anchor="start">NOTIFICATIONS</text>
+  <path d="M1065 22L1190 22" fill="none" stroke="#C0D1DD" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <rect x="877" y="52" width="313" height="144" rx="9" fill="#EFF5FB" stroke="#B6CBDF" stroke-width="2"/>
+  <g transform="translate(898 69)">
+  <rect x="0" y="5" width="36" height="26" rx="3" fill="none" stroke="#255884" stroke-width="2.8"/>
+  <path d="M1 8L18 20L35 8" fill="none" stroke="#255884" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+  <text x="954" y="98" font-family="Arial, Helvetica, sans-serif" font-size="27" fill="#255884" font-weight="700" text-anchor="start">Gmail</text>
+  <text x="898" y="140" font-family="Arial, Helvetica, sans-serif" font-size="23" fill="#15344A" font-weight="400" text-anchor="start">Authenticated SMTP</text>
+  <text x="898" y="172" font-family="Arial, Helvetica, sans-serif" font-size="23" fill="#15344A" font-weight="400" text-anchor="start">over TLS</text>
+  <rect x="877" y="221" width="313" height="144" rx="9" fill="#EFF5FB" stroke="#B6CBDF" stroke-width="2"/>
+  <g transform="translate(898 238)">
+  <path d="M1 4H35V27H16L7 35V27H1Z M9 12H27M9 19H22" fill="none" stroke="#255884" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+  <text x="954" y="267" font-family="Arial, Helvetica, sans-serif" font-size="27" fill="#255884" font-weight="700" text-anchor="start">Messaging</text>
+  <text x="898" y="309" font-family="Arial, Helvetica, sans-serif" font-size="23" fill="#15344A" font-weight="400" text-anchor="start">WhatsApp · Telegram</text>
+  <text x="898" y="341" font-family="Arial, Helvetica, sans-serif" font-size="23" fill="#15344A" font-weight="400" text-anchor="start">Discord · Messenger</text>
+  <path d="M741 200H773V125H870M773 200V294H870" fill="none" stroke="#255884" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="773" cy="200" r="5" fill="#255884" stroke="none" stroke-width="2"/>
+  <path d="M872 125L861 132.48L861 117.52Z" fill="#255884" stroke="#255884" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M872 294L861 301.48L861 286.52Z" fill="#255884" stroke="#255884" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <g transform="translate(802 165)">
+  <path d="M-3 10Q18 -7 39 10M3 17Q18 5 33 17M9 24Q18 17 27 24" fill="none" stroke="#255884" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="18" cy="31" r="3" fill="#255884" stroke="none" stroke-width="2"/>
+  </g>
+  <text x="820" y="226" font-family="Arial, Helvetica, sans-serif" font-size="23" fill="#255884" font-weight="700" text-anchor="middle">Wi-Fi</text>
+  <text x="820" y="325" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#255884" font-weight="700" text-anchor="middle">HTTPS</text>
+  </g>
+  <!-- Local output -->
+  <g>
+  <path d="M573 366L573 399" fill="none" stroke="#15344A" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M573 403L580.48 392L565.52 392Z" fill="#15344A" stroke="#15344A" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <rect x="9" y="407" width="1181" height="64" rx="9" fill="#F5F8FA" stroke="#C0D1DD" stroke-width="2"/>
+  <g transform="translate(29 421)">
+  <rect x="0" y="1" width="38" height="25" rx="2" fill="none" stroke="#15344A" stroke-width="2.6"/>
+  <path d="M19 26V34M9 34H29M8 9l5 5-5 5M18 19h10" fill="none" stroke="#15344A" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+  <text x="86" y="447" font-family="Arial, Helvetica, sans-serif" font-size="25" fill="#15344A" font-weight="700" text-anchor="start">USB serial monitor</text>
+  <path d="M338 420L338 456" fill="none" stroke="#C0D1DD" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <text x="365" y="447" font-family="Arial, Helvetica, sans-serif" font-size="24" fill="#425C6D" font-weight="400" text-anchor="start">Measurements, plant state and delivery results</text>
+  <text x="1162" y="447" font-family="Arial, Helvetica, sans-serif" font-size="23" fill="#15344A" font-weight="700" text-anchor="end">115200 baud</text>
+  </g>
+</svg>
