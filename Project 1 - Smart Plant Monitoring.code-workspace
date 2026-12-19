@@ -12,6 +12,12 @@
       "**/sdkconfig.esp32s3_n16r8": true
     }
   },
+  "extensions": {
+    "recommendations": [
+      "platformio.platformio-ide",
+      "ms-vscode.cpptools"
+    ]
+  },
   "tasks": {
     "version": "2.0.0",
     "tasks": [
